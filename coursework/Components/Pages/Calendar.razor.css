@@ -1,0 +1,70 @@
+.calendar-container {
+    max-width: 480px;
+    margin: auto;
+    background: #ffffff;
+    padding: 20px;
+    border-radius: 16px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+}
+
+.subtitle {
+    color: #666;
+    margin-bottom: 16px;
+}
+
+.calendar-header {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 16px;
+}
+
+.calendar-header select,
+.calendar-header button {
+    padding: 8px 12px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+    background: #f9fafb;
+}
+
+.weekdays {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    text-align: center;
+    font-weight: 600;
+    margin-bottom: 8px;
+    color: #555;
+}
+
+.calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 10px;
+}
+
+.calendar-day {
+    background: #f3f5f9;
+    border-radius: 12px;
+    padding: 14px 0;
+    text-align: center;
+    position: relative;
+    font-weight: 500;
+}
+
+.calendar-day:hover {
+    background: #e9eef8;
+}
+
+.empty {
+    visibility: hidden;
+}
+
+.dot {
+    width: 6px;
+    height: 6px;
+    background-color: #2563eb;
+    border-radius: 50%;
+    position: absolute;
+    bottom: 6px;
+    left: 50%;
+    transform: translateX(-50%);
+}

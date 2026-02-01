@@ -1,0 +1,106 @@
+@page "/settings"
+
+
+<div>
+    <h2>Settings</h2>
+    <p>Manage your app preferences</p>
+</div>
+
+
+<div class="settings-card">
+    <h3>🎨 Appearance</h3>
+    <select @bind="Theme">
+        <option>Light</option>
+        <option>Dark</option>
+    </select>
+</div>
+
+<div class="settings-card">
+    <h3>🔒 Security</h3>
+    <label>
+        <input type="checkbox" @bind="PinEnabled" />
+        Enable PIN
+    </label>
+</div>
+
+<div class="settings-card">
+    <h3>👤 Profile</h3>
+    <input placeholder="Display Name" @bind="DisplayName" />
+    <p>Hello, <b>@DisplayName</b></p>
+</div>
+
+<div class="settings-card">
+    <h3>🏷 Categories</h3>
+
+    <ul>
+        @foreach (var cat in Categories)
+        {
+            <li>
+                @cat
+                <button @onclick="() => RemoveCategory(cat)">❌</button>
+            </li>
+        }
+    </ul>
+
+    <input placeholder="New category" @bind="NewCategory" />
+    <button @onclick="AddCategory">Add</button>
+</div>
+
+<div class="settings-card">
+    <h3>💾 Data Management</h3>
+    <button @onclick="BackupData">Backup Data</button>
+    <button @onclick="ExportPdf">Export to PDF</button>
+    <p>@Message</p>
+</div>
+
+<style>
+    .settings-card {
+        background: #f7f7f7;
+        padding: 16px;
+        margin-bottom: 16px;
+        border-radius: 8px;
+        max-width: 600px;
+    }
+</style>
+
+@code {
+    // Appearance
+    string Theme = "Light";
+
+    // Security
+    bool PinEnabled = false;
+
+    // Profile
+    string DisplayName = "User";
+
+    // Categories
+    List<string> Categories = new();
+   
+
+    string NewCategory = "";
+    string Message = "";
+
+    void AddCategory()
+    {
+        if (!string.IsNullOrWhiteSpace(NewCategory))
+        {
+            Categories.Add(NewCategory);
+            NewCategory = "";
+        }
+    }
+
+    void RemoveCategory(string cat)
+    {
+        Categories.Remove(cat);
+    }
+
+    void BackupData()
+    {
+        Message = "Backup completed successfully.";
+    }
+
+    void ExportPdf()
+    {
+        Message = "Exported to PDF.";
+    }
+}

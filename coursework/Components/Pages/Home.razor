@@ -1,0 +1,111 @@
+﻿@page "/"
+@using coursework.Models
+@inject coursework.Services.JournalService JournalService
+
+<div class="home-page">
+
+    <!-- Welcome -->
+    <div class="welcome">
+        <h2>Welcome Back 👋</h2>
+        <p>@DateTime.Today.ToString("dddd, MMMM dd, yyyy")</p>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-row">
+        <div class="stat-card">
+            <div class="stat-icon">🔥</div>
+            <div>
+                <div class="stat-value">@CurrentStreak</div>
+                <div class="stat-label">Day Streak</div>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon">📚</div>
+            <div>
+                <div class="stat-value">@TotalEntries</div>
+                <div class="stat-label">Total Entries</div>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon">😊</div>
+            <div>
+                <div class="stat-value">@MostFrequentMood</div>
+                <div class="stat-label">Top Mood</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Content -->
+    <div class="home-grid">
+
+        <!-- Today -->
+        <div class="card today-entry">
+            <h3>Today’s Entry</h3>
+
+            @if (TodayEntry != null)
+            {
+                <strong>@TodayEntry.Title</strong>
+                <p class="preview">
+                    @(TodayEntry.Content.Length > 120
+                        ? TodayEntry.Content.Substring(0, 120) + "..."
+                        : TodayEntry.Content)
+                </p>
+
+                <a href="/entry" class="btn-primary">Edit Entry</a>
+            }
+            else
+            {
+                <p>No entry written today.</p>
+                <a href="/entry" class="btn-primary">Write Entry</a>
+            }
+        </div>
+
+        <!-- Recent -->
+        <div class="card">
+            <h3>Recent Entries</h3>
+
+            @if (RecentEntries.Any())
+            {
+                @foreach (var entry in RecentEntries)
+                {
+                    <div class="recent-item">
+                        <div>
+                            <strong>@entry.Title</strong>
+                            <div class="recent-date">
+                                @entry.EntryDate.ToString("dd MMM yyyy")
+                            </div>
+                        </div>
+
+                        <span class="mood-badge">@entry.PrimaryMood</span>
+                    </div>
+                }
+            }
+            else
+            {
+                <p>No previous entries.</p>
+            }
+        </div>
+
+    </div>
+</div>
+
+@code {
+    JournalEntry? TodayEntry;
+    List<JournalEntry> RecentEntries = new();
+
+    int CurrentStreak;
+    int TotalEntries;
+    string MostFrequentMood = "-";
+
+    protected override void OnInitialized()
+    {
+        TodayEntry = JournalService.GetTodayEntry();
+        RecentEntries = JournalService.GetRecentEntries(5);
+
+        TotalEntries = JournalService.GetTotalEntryCount();
+        CurrentStreak = JournalService.GetCurrentStreak();
+        MostFrequentMood = JournalService.GetMostFrequentMood();
+    }
+}

@@ -1,0 +1,49 @@
+@page "/journal"
+@using coursework.Models
+@using coursework.Services
+@inject JournalService JournalService
+
+<h3>Daily Journal</h3>
+
+@if (entry == null)
+{
+    <p>Loading...</p>
+}
+else
+{
+    <input placeholder="Title"
+           @bind="entry.Title"
+           style="width:100%; margin-bottom:10px;" />
+
+    <textarea rows="8"
+              placeholder="Write your journal here..."
+              @bind="entry.Content"
+              style="width:100%;"></textarea>
+
+    <br /><br />
+
+    <button @onclick="SaveEntry">Save</button>
+}
+
+@code {
+    private JournalEntry entry = new();
+
+    protected override void OnInitialized()
+    {
+        var todayEntry = JournalService.GetTodayEntry();
+
+        if (todayEntry != null)
+        {
+            entry = todayEntry;
+        }
+        else
+        {
+            entry = new JournalEntry();
+        }
+    }
+
+    private void SaveEntry()
+    {
+        JournalService.SaveTodayEntry(entry);
+    }
+}

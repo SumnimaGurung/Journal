@@ -1,0 +1,125 @@
+@page "/browse"
+@using coursework.Models
+@using coursework.Services
+@inject JournalService JournalService
+
+<h2>Journal Browser</h2>
+
+<input class="search"
+       placeholder="Search entries..."
+       @bind="searchTerm"
+       @bind:event="oninput" />
+
+<div class="filters">
+    <select @bind="selectedMood">
+        <option value="">All moods</option>
+        <option>Happy</option>
+        <option>Sad</option>
+        <option>Angry</option>
+        <option>Calm</option>
+    </select>
+
+    <select @bind="selectedTag">
+        <option value="">All tags</option>
+        @foreach (var tag in allTags)
+        {
+            <option>@tag</option>
+        }
+    </select>
+
+    <input type="date" @bind="fromDate" />
+    <input type="date" @bind="toDate" />
+</div>
+
+<div class="entries">
+    @foreach (var entry in pagedEntries)
+    {
+        <div class="entry-card">
+            <b>@entry.EntryDate.ToShortDateString()</b>
+            <span>— @entry.PrimaryMood</span>
+            <p>@entry.Content</p>
+        </div>
+    }
+</div>
+
+<div class="pagination">
+    <button @onclick="PrevPage" disabled="@(_page == 1)">Previous</button>
+    <span>Page @_page</span>
+    <button @onclick="NextPage" disabled="@(_page * PageSize >= filteredEntries.Count)">Next</button>
+</div>
+
+@code {
+    // DATA
+    private List<JournalEntry> allEntries = new();
+    private List<JournalEntry> filteredEntries = new();
+    private List<JournalEntry> pagedEntries = new();
+
+    // FILTERS
+    private string searchTerm = "";
+    private string selectedMood = "";
+    private string selectedTag = "";
+    private DateTime? fromDate;
+    private DateTime? toDate;
+
+    // PAGINATION
+    private int _page = 1;
+    private const int PageSize = 5;
+
+    private List<string> allTags = new();
+
+    protected override void OnInitialized()
+    {
+        allEntries = JournalService.GetAllEntries();
+        allTags = allEntries
+            .Where(e => !string.IsNullOrEmpty(e.Tags))
+            .SelectMany(e => e.Tags.Split(','))
+            .Distinct()
+            .ToList();
+
+        ApplyFilters();
+    }
+
+    protected override void OnParametersSet()
+    {
+        ApplyFilters();
+    }
+
+    private void ApplyFilters()
+    {
+        filteredEntries = allEntries
+            .Where(e =>
+                (string.IsNullOrEmpty(searchTerm) ||
+                    e.Content.Contains(searchTerm, StringComparison.OrdinalIgnoreCase)) &&
+                (string.IsNullOrEmpty(selectedMood) ||
+                    e.PrimaryMood == selectedMood) &&
+                (string.IsNullOrEmpty(selectedTag) ||
+                    (e.Tags != null && e.Tags.Contains(selectedTag))) &&
+                (!fromDate.HasValue || e.EntryDate >= fromDate) &&
+                (!toDate.HasValue || e.EntryDate <= toDate)
+            )
+            .ToList();
+
+        _page = 1;
+        UpdatePagedEntries();
+    }
+
+    private void UpdatePagedEntries()
+    {
+        pagedEntries = filteredEntries
+            .Skip((_page - 1) * PageSize)
+            .Take(PageSize)
+            .ToList();
+    }
+
+    private void NextPage()
+    {
+        _page++;
+        UpdatePagedEntries();
+    }
+
+    private void PrevPage()
+    {
+        _page--;
+        UpdatePagedEntries();
+    }
+}

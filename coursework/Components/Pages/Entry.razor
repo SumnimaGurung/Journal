@@ -1,0 +1,109 @@
+@page "/entry"
+@using coursework.Models
+@inject coursework.Services.JournalService JournalService
+
+<h3>Today's Journal Entry</h3>
+
+@if (!string.IsNullOrEmpty(message))
+{
+    <p style="color: green;">@message</p>
+}
+
+<label><b>Journal Content (Markdown supported)</b></label>
+<textarea @bind="content"
+          style="width:100%; height:220px;">
+</textarea>
+
+<small>
+    Markdown tips: **bold**, *italic*, - lists, # headings
+</small>
+
+<br /><br />
+
+<label><b>Primary Mood *</b></label><br />
+<select @bind="primaryMood">
+    <option value="">-- Select Mood --</option>
+    <option>Happy</option>
+    <option>Calm</option>
+    <option>Sad</option>
+    <option>Stressed</option>
+</select>
+
+<br /><br />
+
+<label><b>Secondary Mood (optional)</b></label><br />
+<select @bind="secondaryMood1">
+    <option value="">-- None --</option>
+    <option>Energetic</option>
+    <option>Anxious</option>
+    <option>Tired</option>
+    <option>Motivated</option>
+</select>
+
+<br /><br />
+
+<label><b>Secondary Mood (optional)</b></label><br />
+<select @bind="secondaryMood2">
+    <option value="">-- None --</option>
+    <option>Relaxed</option>
+    <option>Overwhelmed</option>
+    <option>Focused</option>
+</select>
+
+<br /><br />
+
+<label><b>Tags</b> (comma separated)</label><br />
+<input @bind="tags"
+       placeholder="e.g. study, health, family"
+       style="width:100%;" />
+
+<br /><br />
+
+<button @onclick="SaveEntry">Save Entry</button>
+
+<br /><br />
+<a href="/">← Back to Home</a>
+
+@code {
+    private string content = string.Empty;
+    private string primaryMood = string.Empty;
+    private string secondaryMood1 = string.Empty;
+    private string secondaryMood2 = string.Empty;
+    private string tags = string.Empty;
+    private string message = string.Empty;
+
+    protected override void OnInitialized()
+    {
+        var entry = JournalService.GetTodayEntry();
+
+        if (entry != null)
+        {
+            content = entry.Content;
+            primaryMood = entry.PrimaryMood;
+            secondaryMood1 = entry.SecondaryMood1 ?? "";
+            secondaryMood2 = entry.SecondaryMood2 ?? "";
+            tags = entry.Tags;
+        }
+    }
+
+    private void SaveEntry()
+    {
+        if (string.IsNullOrEmpty(primaryMood))
+        {
+            message = "Primary mood is required.";
+            return;
+        }
+
+        JournalService.SaveTodayEntry(new JournalEntry
+        {
+            EntryDate = DateTime.Today,
+            Content = content,
+            PrimaryMood = primaryMood,
+            SecondaryMood1 = secondaryMood1,
+            SecondaryMood2 = secondaryMood2,
+            Tags = tags
+        });
+
+        message = "Journal entry saved successfully ✔";
+    }
+}
